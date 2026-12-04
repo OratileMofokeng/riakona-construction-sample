@@ -178,7 +178,17 @@ if(hsTrack){
   `<div class="hcard end"><span class="num" style="position:static">All services</span><div><h3>Need more than one trade?</h3><p style="max-height:none;opacity:1;margin:14px 0 24px;color:var(--md)">That's the point. One team, from foundation to finishes.</p><a class="btn btn-light btn-sm" href="services.html">See all services <span class="ar">${AR}</span></a></div></div>`;
 }
 function sizeH(){if(!hsSec)return;if(innerWidth<=860){hsSec.style.height='';hsDist=0;hsTrack.style.transform='';return}hsDist=Math.max(0,hsTrack.scrollWidth-innerWidth);hsSec.style.height=(innerHeight+hsDist)+'px'}
-function hscroll(){if(!hsSec||!hsDist)return;const r=hsSec.getBoundingClientRect();const p=clamp(-r.top/hsDist);hsTrack.style.transform=`translate3d(${-p*hsDist}px,0,0)`;const c=$('#hsCount');if(c)c.textContent=`${pad(Math.min(SERVICES.length,1+Math.round(p*(SERVICES.length-1))))} / ${SERVICES.length}`}
+let hsCur=-1;
+function hsActive(p){
+ const cards=$$('.hcard:not(.end)',hsTrack);if(!cards.length)return;
+ const cw=cards[0].getBoundingClientRect().width,padL=parseFloat(getComputedStyle(hsTrack).paddingLeft)||0,vw=hsTrack.parentElement.getBoundingClientRect().width;
+ const fx=padL+cw/2+(vw-padL*2-cw)*p;let best=0,bd=1e9;
+ cards.forEach((c,i)=>{const r=c.getBoundingClientRect();const d=Math.abs(r.left+r.width/2-fx);if(d<bd){bd=d;best=i}});
+ if(best===hsCur)return;hsCur=best;cards.forEach((c,i)=>c.classList.toggle('on',i===best));
+ const c=$('#hsCount');if(c){c.innerHTML=`<b class="hc-n" key="${best}">${pad(best+1)}</b><span> / ${SERVICES.length}</span><em>${SERVICES[best].n}</em><i style="--hp:${(best+1)/SERVICES.length}"></i>`}
+}
+function hscroll(){if(!hsSec)return;if(!hsDist){hsActive(hsTrack.scrollWidth>hsTrack.clientWidth?clamp(hsTrack.scrollLeft/(hsTrack.scrollWidth-hsTrack.clientWidth)):0);return}const r=hsSec.getBoundingClientRect();const p=clamp(-r.top/hsDist);hsTrack.style.transform=`translate3d(${-p*hsDist}px,0,0)`;hsActive(p)}
+if(hsTrack)hsTrack.addEventListener('scroll',()=>{if(!hsDist)hscroll()},{passive:true});
 addEventListener('load',()=>{sizeH();onScroll()});sizeH();
 
 /* ---------- marquee ---------- */
