@@ -105,7 +105,9 @@ document.body.insertAdjacentHTML('beforeend',`
 
 /* ---------- smooth scroll ---------- */
 let lenis=null;
-if(window.Lenis&&!RM){lenis=new Lenis({lerp:.09,smoothWheel:true});const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf)}
+const NOLENIS='.modal,.sheet,#mmenu,.lb';
+$$(NOLENIS).forEach(el=>el.setAttribute('data-lenis-prevent',''));
+if(window.Lenis&&!RM){lenis=new Lenis({lerp:.09,smoothWheel:true,prevent:n=>!!(n&&n.closest&&n.closest(NOLENIS))});const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf)}
 const stopScroll=()=>{lenis?lenis.stop():document.body.style.overflow='hidden'};
 const startScroll=()=>{lenis?lenis.start():document.body.style.overflow=''};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||a.getAttribute('href').length<2)return;const t=$(a.getAttribute('href'));if(!t)return;e.preventDefault();lenis?lenis.scrollTo(t,{offset:-40,duration:1.4}):t.scrollIntoView({behavior:'smooth'})});
@@ -254,7 +256,7 @@ if(HOVER&&!RM){const cur=$('#cur');let cx=0,cy=0,tx=0,ty=0;
 }
 
 /* ---------- modals ---------- */
-function openModal(m){m.classList.add('open');stopScroll();$('#dial').classList.remove('open')}
+function openModal(m){const s=m.querySelector('.sheet');if(s)s.scrollTop=0;m.classList.add('open');stopScroll();$('#dial').classList.remove('open')}
 function closeModal(m){m.classList.remove('open');if(!$('.modal.open'))startScroll()}
 document.addEventListener('click',e=>{const m=e.target.closest('.modal');if(m&&(e.target===m||e.target.closest('[data-close]')))closeModal(m)});
 const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)};
@@ -288,7 +290,7 @@ function buildMsg(){const svcs=[...W.svc].map(v=>v==='Other'?'Other: '+($('#wzOt
  const L=['Hi Riakona Construction, I would like a quote.','','Services: '+svcs.join(', '),'Property: '+type];if($('#wzArea').value.trim())L.push('Area: '+$('#wzArea').value.trim());L.push('Start: '+W.when);if($('#wzNotes').value.trim())L.push('Notes: '+$('#wzNotes').value.trim());L.push('','Name: '+($('#wzName').value.trim()||'-'),'Phone: '+($('#wzPhone').value.trim()||'-'));return L.join('\n')}
 function refreshSend(){const m=buildMsg();$('#wzSum').textContent=m;$('#wzWa').href=waLink(m);$('#wzMail').href=GMAIL+'&su='+encodeURIComponent('Quote request')+'&body='+encodeURIComponent(m)}
 ['#wzName','#wzPhone'].forEach(s=>$(s).addEventListener('input',refreshSend));
-function goStep(n){W.step=n;$$('.wz-pane').forEach(p=>p.hidden=+p.dataset.step!==n);$('#wzBar').style.width=n*25+'%';$('#wzStep').textContent=`Step ${n} of 4`;$('#wzErr').textContent='';$('#wzBack').style.visibility=n===1?'hidden':'visible';$('#wzNextBtn').hidden=n===4;if(n===4)refreshSend()}
+function goStep(n){W.step=n;const wzs=$('#wzModal .sheet');if(wzs)wzs.scrollTo({top:0,behavior:'smooth'});$$('.wz-pane').forEach(p=>p.hidden=+p.dataset.step!==n);$('#wzBar').style.width=n*25+'%';$('#wzStep').textContent=`Step ${n} of 4`;$('#wzErr').textContent='';$('#wzBack').style.visibility=n===1?'hidden':'visible';$('#wzNextBtn').hidden=n===4;if(n===4)refreshSend()}
 $('#wzNextBtn').onclick=()=>{const s=W.step,err=t=>$('#wzErr').textContent=t;
  if(s===1&&!W.svc.size)return err('Pick at least one service.');if(s===1&&W.svc.has('Other')&&!$('#wzOther').value.trim())return err('Tell us what the "Other" service is.');
  if(s===2&&!W.type)return err('Choose the type of property.');if(s===2&&W.type==='Other'&&!$('#wzTypeOther').value.trim())return err('Tell us what kind of property it is.');
